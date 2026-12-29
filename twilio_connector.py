@@ -54,7 +54,12 @@ class TwilioConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -83,14 +88,21 @@ class TwilioConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -125,7 +137,9 @@ class TwilioConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, data=None, method="get"
+    ):
         config = self.get_config()
 
         resp_json = None
@@ -133,15 +147,28 @@ class TwilioConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}/Accounts/{self._account_sid}{endpoint}"
 
         try:
-            r = request_func(url, auth=(config["account_sid"], config["auth_token"]), data=data, headers=headers, params=params)
+            r = request_func(
+                url,
+                auth=(config["account_sid"], config["auth_token"]),
+                data=data,
+                headers=headers,
+                params=params,
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -171,7 +198,9 @@ class TwilioConnector(BaseConnector):
         while polling_attempt < max_polling_attempts:
             polling_attempt += 1
 
-            self.send_progress(f"Polling attempt {polling_attempt} of {max_polling_attempts} to check status of message delivery")
+            self.send_progress(
+                f"Polling attempt {polling_attempt} of {max_polling_attempts} to check status of message delivery"
+            )
 
             ret_val, response = self._make_rest_call(f"/Messages/{message_id}.json", action_result)
 
@@ -181,7 +210,12 @@ class TwilioConnector(BaseConnector):
             status = response.get("status")
 
             if not status:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, "Status key not part of the response"), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, "Status key not part of the response"
+                    ),
+                    None,
+                )
 
             if status in consts.TWILIO_FINAL_STATUS:
                 if status == "delivered":
@@ -196,14 +230,18 @@ class TwilioConnector(BaseConnector):
 
             time.sleep(consts.TWILIO_SLEEP_SECS)
 
-        message = f"Message delivery was not confirmed within {timeout} minute(s) for SID: {message_id}"
+        message = (
+            f"Message delivery was not confirmed within {timeout} minute(s) for SID: {message_id}"
+        )
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), response)
 
     def _send_text(self, action_result, body, to_phone):
         data = {"Body": body, "To": to_phone, "From": self._from_phone}
 
         # make rest call
-        ret_val, response = self._make_rest_call("/Messages.json", action_result, data=data, method="post")
+        ret_val, response = self._make_rest_call(
+            "/Messages.json", action_result, data=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return RetVal(action_result.get_status())
@@ -211,7 +249,9 @@ class TwilioConnector(BaseConnector):
         sid = response.get("sid")
 
         if not sid:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "SID not part of the response"))
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "SID not part of the response")
+            )
 
         # try to get the status of the text message
         ret_val, response = self._poll_task_status(sid, action_result)
@@ -272,7 +312,8 @@ class TwilioConnector(BaseConnector):
 
         if not self._from_phone.startswith("+"):
             return self.set_status(
-                phantom.APP_ERROR, "Please specify the from_phone value with a country code starting with the + char for e.g +15101281337"
+                phantom.APP_ERROR,
+                "Please specify the from_phone value with a country code starting with the + char for e.g +15101281337",
             )
 
         self._account_sid = config["account_sid"]

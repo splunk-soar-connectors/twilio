@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.0.7 <br>
 Product Vendor: Twilio <br>
 Product Name: Twilio <br>
-Minimum Product Version: 4.9.39220
+Minimum Product Version: 7.0.0
 
 This app integrates with Twilio for sending messages
 

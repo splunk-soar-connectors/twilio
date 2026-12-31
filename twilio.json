@@ -15,12 +15,12 @@
     "utctime_updated": "2026-07-21T15:24:48.630959Z",
     "package_name": "phantom_twilio",
     "main_module": "twilio_connector.py",
-    "min_phantom_version": "4.9.39220",
+    "min_phantom_version": "7.0.0",
     "latest_tested_versions": [
         "Twilio Cloud, 2021 on 02/10/2021"
     ],
     "app_wizard_version": "1.0.0",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "configuration": {
         "base_url": {
             "description": "Twilio Base URL (e.g. https://api.twilio.com/2010-04-01)",
@@ -319,9 +319,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
